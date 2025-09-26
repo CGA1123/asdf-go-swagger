@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function get_os() {
+  uname -s | tr '[:upper:]' '[:lower:]'
+}
+
+function get_arch() {
+  local uname_arch=$(uname -m)
+
+  if [[ "$uname_arch" = "aarch64" ]]; then
+      uname_arch="arm64"
+  fi
+
+  if [[ "$uname_arch" = "x86_64" ]]; then
+      uname_arch="amd64"
+  fi
+
+  printf $uname_arch
+}
+
+install_swagger() {
+  local version=$2
+  local install_path=$3
+  local bin_install_path="$install_path/bin"
+  local os="$(get_os)"
+  local arch="$(get_arch)"
+
+  local download_url="https://github.com/go-swagger/go-swagger/releases/download/v${version}/swagger_${os}_${arch}"
+
+  mkdir -p "${bin_install_path}"
+
+  echo "Downloading swagger from ${download_url}"
+  if curl -L -sf "$download_url" -o "$install_path/swagger"; then
+    mv "${install_path}/swagger" "${bin_install_path}/swagger"
+    chmod +x "${bin_install_path}/swagger"
+  else
+    exit 1
+  fi
+}
+
+install_swagger "$ASDF_INSTALL_TYPE" "$ASDF_INSTALL_VERSION" "$ASDF_INSTALL_PATH"
