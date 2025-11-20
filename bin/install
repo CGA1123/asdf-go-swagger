@@ -32,7 +32,7 @@ install_swagger() {
   mkdir -p "${bin_install_path}"
 
   echo "Downloading swagger from ${download_url}"
-  if curl -L -sf "$download_url" -o "$install_path/swagger"; then
+  if curl --retry 5 -L -sf "$download_url" -o "$install_path/swagger"; then
     mv "${install_path}/swagger" "${bin_install_path}/swagger"
     chmod +x "${bin_install_path}/swagger"
   else
